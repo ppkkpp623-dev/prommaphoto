@@ -6,20 +6,19 @@
 <title>Promma Photo 📸</title>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=Mali:wght@600&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#15111b;--card:#211b2a;--card2:#2d2638;--pink:#ff7eb3;--gold:#ffc979;--text:#f5eff9;--muted:#a89cb5}
+  :root{--bg:#15111b;--card:#211b2a;--card2:#2d2638;--pink:#ff7eb3;--gold:#ffc979;--red:#ff4d5e;--text:#f5eff9;--muted:#a89cb5}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Prompt',sans-serif;color:var(--text);min-height:100vh;
-       background:radial-gradient(circle at top,#2c1f3b,var(--bg) 60%)}
+  body{font-family:'Prompt',sans-serif;color:var(--text);min-height:100vh;background:radial-gradient(circle at top,#2c1f3b,var(--bg) 60%)}
   header{text-align:center;padding:22px 16px 6px}
   header h1{font-size:2.4rem;font-weight:600}
   header h1 span{background:linear-gradient(90deg,var(--pink),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
   header p{color:var(--muted);font-weight:300}
-  main{display:grid;grid-template-columns:1fr 300px;gap:20px;max-width:1300px;margin:16px auto;padding:0 16px 40px}
+  main{display:grid;grid-template-columns:1fr 320px;gap:20px;max-width:1300px;margin:16px auto;padding:0 16px 40px}
   @media(max-width:900px){main{grid-template-columns:1fr}}
   .card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 
   .viewer{position:relative;background:#000;border-radius:18px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:280px}
-  #preview{max-width:100%;max-height:68vh;display:block;cursor:crosshair}
+  #preview{max-width:100%;max-height:66vh;display:block;cursor:crosshair}
   #status{position:absolute;color:var(--muted);text-align:center;padding:20px}
   #countdown{position:absolute;font-size:8rem;font-weight:600;text-shadow:0 0 30px var(--pink);opacity:0;pointer-events:none}
   #countdown.show{animation:pop 1s ease-out}
@@ -28,50 +27,70 @@
   #flash.go{animation:fl .5s ease-out}
   @keyframes fl{from{opacity:1}to{opacity:0}}
   .badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:20px;font-size:.8rem}
+  #rec{position:absolute;top:10px;right:10px;background:rgba(255,40,60,.9);padding:4px 12px;border-radius:20px;font-size:.85rem;display:none}
+  #rec.show{display:block;animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.55}}
+  #dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:none;gap:8px}
+  #dots.show{display:flex}
+  #dots span{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.35)}
+  #dots span.done{background:var(--pink);box-shadow:0 0 8px var(--pink)}
 
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .typebar{display:flex;gap:6px;margin-top:14px;background:var(--card2);padding:5px;border-radius:14px}
+  .type{flex:1;background:transparent}
+  .type.active{background:linear-gradient(90deg,var(--pink),var(--gold));color:#2a1a2e;font-weight:600}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   select,button,input[type=text]{font-family:inherit;font-size:.92rem;border:none;border-radius:12px;padding:10px 14px;background:var(--card2);color:var(--text)}
   select{flex:1;min-width:150px;cursor:pointer}
   button{cursor:pointer;transition:.2s}
   button:hover{filter:brightness(1.2)}
-  button:disabled{opacity:.45;cursor:not-allowed}
+  button:disabled,select:disabled{opacity:.4;cursor:not-allowed}
 
-  .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-  @media(max-width:520px){.modes{grid-template-columns:repeat(2,1fr)}}
-  .mode{padding:12px 6px;border:2px solid transparent}
+  .modes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  @media(max-width:600px){.modes{grid-template-columns:repeat(3,1fr)}}
+  .mode{padding:12px 4px;border:2px solid transparent}
   .mode.active{border-color:var(--pink);background:linear-gradient(135deg,rgba(255,126,179,.25),rgba(255,201,121,.12))}
 
-  .panel{display:none;margin-top:14px;background:var(--card2);padding:12px 16px;border-radius:14px}
+  .panel{display:none;margin-top:12px;background:var(--card2);padding:12px 16px;border-radius:14px}
   .panel.show{display:block}
   .row{display:flex;align-items:center;gap:12px;margin:8px 0}
-  .row label{width:110px;color:var(--muted);font-size:.88rem}
+  .row label{width:110px;flex-shrink:0;color:var(--muted);font-size:.88rem}
   .row input[type=range]{flex:1;accent-color:var(--pink)}
   .row .val{width:44px;text-align:right;font-size:.85rem}
-  .panel input[type=text]{flex:1;background:var(--card)}
-  .tip{color:var(--muted);font-size:.8rem}
+  .panel input[type=text],.panel select{flex:1;background:var(--card)}
+  .chk{width:20px;height:20px;accent-color:var(--pink)}
+  .tip{color:var(--muted);font-size:.8rem;margin-top:4px}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap}
+  .sw{width:32px;height:32px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.15)}
+  .sw.active{border-color:var(--pink);transform:scale(1.12)}
 
   .shutter-wrap{display:flex;justify-content:center;margin-top:18px}
-  #shutter{width:78px;height:78px;border-radius:50%;padding:0;
-    background:radial-gradient(circle,#fff 55%,var(--pink) 57%,var(--pink) 70%,transparent 72%);
-    box-shadow:0 0 25px rgba(255,126,179,.5)}
+  #shutter{position:relative;width:78px;height:78px;border-radius:50%;padding:0;
+    background:radial-gradient(circle,#fff 55%,var(--pink) 57%,var(--pink) 70%,transparent 72%);box-shadow:0 0 25px rgba(255,126,179,.5)}
+  #shutter.video{background:radial-gradient(circle,var(--red) 55%,#fff 57%,#fff 70%,transparent 72%);box-shadow:0 0 25px rgba(255,77,94,.5)}
+  #shutter.rec{background:var(--card2);border:4px solid #fff}
+  #shutter.rec::after{content:'';position:absolute;inset:22px;background:var(--red);border-radius:6px}
   #shutter:active{transform:scale(.92)}
   .hint{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
 
-  .gallery{max-height:85vh;overflow:auto}
+  .gallery{max-height:88vh;overflow:auto}
   .gallery-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
   .gallery-head h2{font-size:1.15rem}
   .gallery-head button{padding:6px 10px;font-size:.8rem}
-  #gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  #gallery img{width:100%;border-radius:10px;cursor:pointer;transition:.2s}
-  #gallery img:hover{transform:scale(1.04)}
+  #gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-items:start}
+  .thumb{position:relative;cursor:pointer;transition:.2s}
+  .thumb:hover{transform:scale(1.04)}
+  .thumb img,.thumb video{width:100%;border-radius:10px;display:block;background:#000}
+  .thumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.8rem;pointer-events:none}
+  .thumb .tag{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);font-size:.7rem;padding:2px 8px;border-radius:10px}
   .empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:.9rem;padding:30px 0}
 
-  #modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:20px;z-index:10}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:20px;z-index:10}
   #modal.show{display:flex}
-  #modal img{max-width:95%;max-height:75vh;border-radius:12px}
+  #modalMedia img,#modalMedia video{max-width:92vw;max-height:72vh;border-radius:12px;display:block}
   .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   .btn-pink{background:linear-gradient(90deg,var(--pink),var(--gold));color:#2a1a2e;font-weight:600}
-  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);padding:10px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);padding:10px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:20;text-align:center}
   #toast.show{opacity:1}
   #video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
@@ -80,7 +99,7 @@
 
 <header>
   <h1>Promma <span>Photo</span></h1>
-  <p>📸 Photo Booth ออนไลน์ ถ่ายง่าย สวยทุกช็อต</p>
+  <p>📸 Photo Booth ออนไลน์ ถ่ายรูป ถ่ายวิดีโอ สวยทุกช็อต</p>
 </header>
 
 <main>
@@ -88,9 +107,16 @@
     <div class="viewer">
       <canvas id="preview"></canvas>
       <div class="badge" id="badge">✨ ปกติ</div>
+      <div id="rec">● REC 00:00</div>
+      <div id="dots"></div>
       <div id="countdown"></div>
       <div id="flash"></div>
       <div id="status">กำลังเปิดกล้อง...<br><small>กรุณากด "อนุญาต" การใช้กล้อง</small></div>
+    </div>
+
+    <div class="typebar">
+      <button class="type active" data-type="photo">📷 ถ่ายรูป</button>
+      <button class="type" data-type="video">🎥 ถ่ายวิดีโอ</button>
     </div>
 
     <div class="toolbar">
@@ -98,7 +124,7 @@
       <button id="flipBtn">🔄 หน้า/หลัง</button>
       <button id="mirrorBtn">🪞 กลับด้าน</button>
       <select id="timerSelect" style="flex:0 0 auto">
-        <option value="0">⏱ ถ่ายทันที</option>
+        <option value="0">⏱ ทันที</option>
         <option value="3" selected>⏱ 3 วินาที</option>
         <option value="5">⏱ 5 วินาที</option>
         <option value="10">⏱ 10 วินาที</option>
@@ -107,22 +133,46 @@
 
     <div class="modes">
       <button class="mode active" data-mode="normal">✨ ปกติ</button>
-      <button class="mode" data-mode="blur">🌫️ โหมดเบลอ</button>
+      <button class="mode" data-mode="booth">🎞️ โฟโต้บูท</button>
+      <button class="mode" data-mode="blur">🌫️ เบลอ</button>
       <button class="mode" data-mode="polaroid">🖼️ โพลารอยด์</button>
       <button class="mode" data-mode="light">☀️ ปรับแสง</button>
     </div>
 
+    <!-- โฟโต้บูท -->
+    <div class="panel" id="panel-booth">
+      <div class="row"><label>รูปแบบ</label>
+        <select id="boothLayout">
+          <option value="strip4">แถบยาว 4 ช่อง</option>
+          <option value="strip3">แถบยาว 3 ช่อง</option>
+          <option value="grid4">ตาราง 2×2</option>
+        </select></div>
+      <div class="row"><label>ฟิลเตอร์</label>
+        <select id="boothFilter">
+          <option value="normal">ปกติ</option>
+          <option value="bw">ขาวดำ</option>
+          <option value="vintage">วินเทจ</option>
+          <option value="vivid">สดใส</option>
+        </select></div>
+      <div class="row"><label>สีกรอบ</label><div class="swatches" id="swatches"></div></div>
+      <div class="row"><label>ข้อความ</label><input type="text" id="boothCaption" maxlength="24" value="Promma Photo Booth"></div>
+      <p class="tip">💡 กดชัตเตอร์ครั้งเดียว ระบบจะถ่ายต่อกันอัตโนมัติจนครบ แล้วรวมเป็นแผ่นเดียว</p>
+    </div>
+
+    <!-- เบลอ -->
     <div class="panel" id="panel-blur">
       <div class="row"><label>ความเบลอ</label><input type="range" id="blur" min="4" max="40" value="16"><span class="val" id="blurV">16</span></div>
       <div class="row"><label>ขนาดจุดโฟกัส</label><input type="range" id="focus" min="15" max="80" value="40"><span class="val" id="focusV">40</span></div>
       <p class="tip">💡 แตะบนภาพเพื่อเลือกจุดที่ต้องการให้ชัด</p>
     </div>
 
+    <!-- โพลารอยด์ -->
     <div class="panel" id="panel-polaroid">
       <div class="row"><label>ข้อความ</label><input type="text" id="caption" maxlength="28" value="Promma Photo 💕"></div>
-      <div class="row"><label>แสดงวันที่</label><input type="checkbox" id="showDate" checked style="width:20px;height:20px;accent-color:var(--pink)"></div>
+      <div class="row"><label>แสดงวันที่</label><input type="checkbox" id="showDate" class="chk" checked></div>
     </div>
 
+    <!-- ปรับแสง -->
     <div class="panel" id="panel-light">
       <div class="row"><label>ความสว่าง</label><input type="range" id="brightness" min="40" max="180" value="100"><span class="val" id="brightnessV">100</span></div>
       <div class="row"><label>คอนทราสต์</label><input type="range" id="contrast" min="40" max="180" value="100"><span class="val" id="contrastV">100</span></div>
@@ -131,8 +181,14 @@
       <button id="resetLight">↺ รีเซ็ตค่าแสง</button>
     </div>
 
-    <div class="shutter-wrap"><button id="shutter" title="ถ่ายรูป"></button></div>
-    <p class="hint">กดปุ่มชัตเตอร์ หรือกด Spacebar เพื่อถ่าย</p>
+    <!-- วิดีโอ -->
+    <div class="panel" id="panel-video">
+      <div class="row"><label>บันทึกเสียง</label><input type="checkbox" id="recAudio" class="chk" checked></div>
+      <p class="tip">🎥 กดชัตเตอร์เพื่อเริ่มอัด กดอีกครั้งเพื่อหยุด (สูงสุด 60 วินาที) เอฟเฟกต์ของโหมดที่เลือกจะติดไปในวิดีโอด้วย</p>
+    </div>
+
+    <div class="shutter-wrap"><button id="shutter" title="ถ่าย"></button></div>
+    <p class="hint" id="hint">กดปุ่มชัตเตอร์ หรือกด Spacebar เพื่อถ่าย</p>
   </section>
 
   <aside class="card gallery">
@@ -145,7 +201,7 @@
 </main>
 
 <div id="modal">
-  <img id="modalImg" alt="รูปที่ถ่าย">
+  <div id="modalMedia"></div>
   <div class="actions">
     <button class="btn-pink" id="dlBtn">⬇️ ดาวน์โหลด</button>
     <button id="shareBtn">📤 แชร์</button>
@@ -157,19 +213,29 @@
 <video id="video" autoplay playsinline muted></video>
 
 <script>
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const video = $('#video'), preview = $('#preview');
 const small = document.createElement('canvas'), sctx = small.getContext('2d');
 const sharp = document.createElement('canvas'), shctx = sharp.getContext('2d');
-const STORE = 'promma-photos', MAX_PHOTOS = 12;
-const MODE_NAME = {normal:'✨ ปกติ', blur:'🌫️ โหมดเบลอ', polaroid:'🖼️ โพลารอยด์', light:'☀️ ปรับแสง'};
+const MAX_ITEMS = 30, MAX_REC_SEC = 60;
+const MODE_NAME = {normal:'✨ ปกติ', booth:'🎞️ โฟโต้บูท', blur:'🌫️ โหมดเบลอ', polaroid:'🖼️ โพลารอยด์', light:'☀️ ปรับแสง'};
+const BOOTH_FILTERS = {
+  normal:null,
+  bw:{brightness:105, contrast:118, saturate:0},
+  vintage:{brightness:106, contrast:108, saturate:85, warmth:22, fade:0.5},
+  vivid:{brightness:104, contrast:112, saturate:145, warmth:6}
+};
+const LAYOUTS = {strip4:{cols:1, rows:4}, strip3:{cols:1, rows:3}, grid4:{cols:2, rows:2}};
+const COLORS = ['#ffd6e7', '#ffffff', '#1d1a22', '#f4ead5', '#e3d7ff', '#cdeccf'];
 
 const state = {
-  mode:'normal', facing:'user', deviceId:null, mirror:true, stream:null, busy:false,
+  type:'photo', mode:'normal', facing:'user', deviceId:null, mirror:true, stream:null,
+  busy:false, recording:false, camCount:0,
   blur:16, focus:40, fx:0.5, fy:0.45,
   caption:'Promma Photo 💕', showDate:true,
   brightness:100, contrast:100, saturate:100, warmth:0,
-  photos:[], current:-1
+  boothLayout:'strip4', boothFilter:'normal', boothColor:COLORS[0], boothCaption:'Promma Photo Booth',
+  audio:true, items:[], current:-1
 };
 
 /* ================= กล้อง ================= */
@@ -177,11 +243,9 @@ async function startCamera(){
   if (state.stream) state.stream.getTracks().forEach(t => t.stop());
   $('#status').style.display = 'block';
   const size = {width:{ideal:1280}, height:{ideal:720}};
-  const video_c = state.deviceId
-    ? {deviceId:{exact:state.deviceId}, ...size}
-    : {facingMode:{ideal:state.facing}, ...size};
+  const vc = state.deviceId ? {deviceId:{exact:state.deviceId}, ...size} : {facingMode:{ideal:state.facing}, ...size};
   try{
-    state.stream = await navigator.mediaDevices.getUserMedia({video:video_c, audio:false});
+    state.stream = await navigator.mediaDevices.getUserMedia({video:vc, audio:false});
     video.srcObject = state.stream;
     await video.play();
     const s = state.stream.getVideoTracks()[0].getSettings();
@@ -194,14 +258,13 @@ async function startCamera(){
     $('#status').innerHTML = '❌ เปิดกล้องไม่ได้<br><small>ตรวจสอบสิทธิ์การใช้กล้อง และเปิดผ่าน https หรือ localhost</small>';
   }
 }
-
 async function listCameras(activeId){
   const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-  $('#cameraSelect').innerHTML = cams.map((d,i) =>
-    `<option value="${d.deviceId}" ${d.deviceId===activeId?'selected':''}>📷 ${d.label || 'กล้อง ' + (i+1)}</option>`).join('');
-  $('#flipBtn').disabled = cams.length < 2;
+  state.camCount = cams.length;
+  $('#cameraSelect').innerHTML = cams.map((d, i) =>
+    `<option value="${d.deviceId}" ${d.deviceId === activeId ? 'selected' : ''}>📷 ${d.label || 'กล้อง ' + (i + 1)}</option>`).join('');
+  refreshControls();
 }
-
 $('#cameraSelect').onchange = e => {
   state.deviceId = e.target.value;
   state.facing = /back|rear|environment|หลัง/i.test(e.target.selectedOptions[0].text) ? 'environment' : 'user';
@@ -216,7 +279,6 @@ $('#flipBtn').onclick = () => {
 $('#mirrorBtn').onclick = () => { state.mirror = !state.mirror; toast(state.mirror ? '🪞 กลับด้าน: เปิด' : '🪞 กลับด้าน: ปิด'); };
 
 /* ================= เครื่องมือวาดภาพ ================= */
-// วาดวิดีโอแบบเต็มกรอบ (ครอปส่วนเกิน)
 function drawCover(c, dx, dy, dw, dh){
   const vw = video.videoWidth, vh = video.videoHeight;
   const sc = Math.max(dw / vw, dh / vh), sw = dw / sc, sh = dh / sc;
@@ -226,7 +288,6 @@ function drawCover(c, dx, dy, dw, dh){
   c.restore();
 }
 
-// เบลอโดยย่อแล้วขยายภาพ (ใช้ได้ทุกเบราว์เซอร์)
 function blurRegion(c, x, y, w, h, amount){
   [amount, amount / 2].forEach(f => {
     f = Math.max(2, f);
@@ -239,27 +300,27 @@ function blurRegion(c, x, y, w, h, amount){
   });
 }
 
-// ปรับแสงและสีด้วยการคำนวณพิกเซล
 function adjust(c, x, y, w, h, p){
-  const br = p.brightness / 100, ct = p.contrast / 100, sat = p.saturate / 100;
+  if (!p) return;
+  const br = (p.brightness ?? 100) / 100, ct = (p.contrast ?? 100) / 100, sat = (p.saturate ?? 100) / 100;
   const warm = p.warmth || 0, fade = p.fade || 0;
   if (br === 1 && ct === 1 && sat === 1 && !warm && !fade) return;
   const lut = [new Uint8ClampedArray(256), new Uint8ClampedArray(256), new Uint8ClampedArray(256)];
   for (let v = 0; v < 256; v++){
     let base = (v * br - 128) * ct + 128;
-    base = base * (1 - fade * 0.25) + fade * 40;            // ยกเงาดำแบบฟิล์ม
+    base = base * (1 - fade * 0.25) + fade * 40;
     lut[0][v] = base + warm * 0.35;
     lut[1][v] = base + warm * 0.08;
     lut[2][v] = base - warm * 0.35;
   }
   const img = c.getImageData(x, y, w, h), d = img.data;
   for (let i = 0; i < d.length; i += 4){
-    let r = lut[0][d[i]], g = lut[1][d[i+1]], b = lut[2][d[i+2]];
+    let r = lut[0][d[i]], g = lut[1][d[i + 1]], b = lut[2][d[i + 2]];
     if (sat !== 1){
       const gray = 0.299 * r + 0.587 * g + 0.114 * b;
       r = gray + (r - gray) * sat; g = gray + (g - gray) * sat; b = gray + (b - gray) * sat;
     }
-    d[i] = r; d[i+1] = g; d[i+2] = b;
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
   }
   c.putImageData(img, x, y);
 }
@@ -269,43 +330,36 @@ function drawBlur(c, w, h){
   drawCover(c, 0, 0, w, h);
   sharp.width = w; sharp.height = h;
   shctx.globalCompositeOperation = 'source-over';
-  shctx.drawImage(c.canvas, 0, 0);                         // เก็บภาพคมชัดไว้
-  blurRegion(c, 0, 0, w, h, state.blur);                   // เบลอพื้นหลัง
+  shctx.drawImage(c.canvas, 0, 0);
+  blurRegion(c, 0, 0, w, h, state.blur);
   const cx = w * state.fx, cy = h * state.fy, r = Math.min(w, h) * state.focus / 100;
   const g = shctx.createRadialGradient(cx, cy, r * 0.45, cx, cy, r);
   g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   shctx.globalCompositeOperation = 'destination-in';
   shctx.fillStyle = g; shctx.fillRect(0, 0, w, h);
-  c.drawImage(sharp, 0, 0);                                // วางจุดโฟกัสที่คมชัดกลับ
-}
-
-function drawLight(c, w, h){
-  drawCover(c, 0, 0, w, h);
-  adjust(c, 0, 0, w, h, state);
+  c.drawImage(sharp, 0, 0);
 }
 
 function drawPolaroid(c, w, h){
   c.fillStyle = '#fbf9f4'; c.fillRect(0, 0, w, h);
   const pad = Math.round(w * 0.055), size = w - pad * 2;
   drawCover(c, pad, pad, size, size);
-  adjust(c, pad, pad, size, size, {brightness:106, contrast:108, saturate:85, warmth:22, fade:0.5});
+  adjust(c, pad, pad, size, size, BOOTH_FILTERS.vintage);
   const cx = w / 2, cy = pad + size / 2;
   const vg = c.createRadialGradient(cx, cy, size * 0.3, cx, cy, size * 0.75);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,0,0.35)');
   c.fillStyle = vg; c.fillRect(pad, pad, size, size);
   c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 2; c.strokeRect(pad, pad, size, size);
-
   const top = pad + size, bh = h - top;
   c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillStyle = '#3a3340'; c.font = `600 ${Math.round(w * 0.06)}px Mali, cursive`;
   c.fillText(state.caption, w / 2, top + bh * (state.showDate ? 0.40 : 0.5));
   if (state.showDate){
     c.fillStyle = '#9a909f'; c.font = `300 ${Math.round(w * 0.029)}px Prompt, sans-serif`;
-    c.fillText(new Date().toLocaleDateString('th-TH', {day:'numeric', month:'long', year:'numeric'}), w / 2, top + bh * 0.72);
+    c.fillText(thaiDate(), w / 2, top + bh * 0.72);
   }
 }
 
-// maxSide: พรีวิวใช้ขนาดเล็กเพื่อความลื่น ตอนถ่ายจริงใช้ขนาดใหญ่
 function render(target, maxSide){
   if (!video.videoWidth) return;
   let w, h;
@@ -318,15 +372,16 @@ function render(target, maxSide){
   if (target.height !== h) target.height = h;
   const c = target.getContext('2d', {willReadFrequently:true});
   c.globalCompositeOperation = 'source-over';
-  if (state.mode === 'blur') drawBlur(c, w, h);
-  else if (state.mode === 'polaroid') drawPolaroid(c, w, h);
-  else if (state.mode === 'light') drawLight(c, w, h);
-  else drawCover(c, 0, 0, w, h);
+  switch (state.mode){
+    case 'blur':     drawBlur(c, w, h); break;
+    case 'polaroid': drawPolaroid(c, w, h); break;
+    case 'light':    drawCover(c, 0, 0, w, h); adjust(c, 0, 0, w, h, state); break;
+    case 'booth':    drawCover(c, 0, 0, w, h); adjust(c, 0, 0, w, h, BOOTH_FILTERS[state.boothFilter]); break;
+    default:         drawCover(c, 0, 0, w, h);
+  }
 }
-
 (function loop(){ render(preview, 720); requestAnimationFrame(loop); })();
 
-// แตะภาพเพื่อเลือกจุดโฟกัส (โหมดเบลอ)
 preview.addEventListener('click', e => {
   if (state.mode !== 'blur') return;
   const r = preview.getBoundingClientRect();
@@ -335,25 +390,62 @@ preview.addEventListener('click', e => {
   toast('🎯 ตั้งจุดโฟกัสแล้ว');
 });
 
-/* ================= ตั้งค่า ================= */
-document.querySelectorAll('.mode').forEach(btn => btn.onclick = () => {
-  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('active', b === btn));
-  state.mode = btn.dataset.mode;
-  $('#badge').textContent = MODE_NAME[state.mode];
-  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('show', p.id === 'panel-' + state.mode));
+/* ================= ตั้งค่า / ปุ่ม ================= */
+function updatePanels(){
+  $$('.panel').forEach(p => p.classList.toggle('show',
+    p.id === 'panel-' + state.mode || (p.id === 'panel-video' && state.type === 'video')));
+}
+function refreshControls(){
+  const lock = state.busy || state.recording;
+  $$('.mode, .type, #cameraSelect, #timerSelect, #mirrorBtn').forEach(el => el.disabled = lock);
+  $('#flipBtn').disabled = lock || state.camCount < 2;
+  $('[data-mode="booth"]').disabled = lock || state.type === 'video';
+  $('#shutter').disabled = state.busy && !state.recording;
+  $('#shutter').classList.toggle('video', state.type === 'video');
+  $('#shutter').classList.toggle('rec', state.recording);
+}
+function setMode(m){
+  state.mode = m;
+  $$('.mode').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  $('#badge').textContent = MODE_NAME[m];
+  updatePanels();
+}
+$$('.mode').forEach(btn => btn.onclick = () => setMode(btn.dataset.mode));
+$$('.type').forEach(btn => btn.onclick = () => {
+  state.type = btn.dataset.type;
+  $$('.type').forEach(b => b.classList.toggle('active', b === btn));
+  if (state.type === 'video' && state.mode === 'booth') setMode('normal');
+  $('#hint').textContent = state.type === 'video'
+    ? 'กดชัตเตอร์เพื่อเริ่มอัดวิดีโอ กดอีกครั้งเพื่อหยุด'
+    : 'กดปุ่มชัตเตอร์ หรือกด Spacebar เพื่อถ่าย';
+  updatePanels(); refreshControls();
 });
 
-['blur','focus','brightness','contrast','saturate','warmth'].forEach(k => {
+['blur', 'focus', 'brightness', 'contrast', 'saturate', 'warmth'].forEach(k => {
   const el = $('#' + k);
   el.oninput = () => { state[k] = +el.value; $('#' + k + 'V').textContent = el.value; };
 });
 $('#caption').oninput = e => state.caption = e.target.value;
 $('#showDate').onchange = e => state.showDate = e.target.checked;
-$('#resetLight').onclick = () => [['brightness',100],['contrast',100],['saturate',100],['warmth',0]]
+$('#resetLight').onclick = () => [['brightness', 100], ['contrast', 100], ['saturate', 100], ['warmth', 0]]
   .forEach(([k, v]) => { state[k] = v; $('#' + k).value = v; $('#' + k + 'V').textContent = v; });
+$('#boothLayout').onchange = e => state.boothLayout = e.target.value;
+$('#boothFilter').onchange = e => state.boothFilter = e.target.value;
+$('#boothCaption').oninput = e => state.boothCaption = e.target.value;
+$('#recAudio').onchange = e => state.audio = e.target.checked;
 
-/* ================= ถ่ายรูป ================= */
+$('#swatches').innerHTML = COLORS.map((c, i) =>
+  `<button class="sw ${i === 0 ? 'active' : ''}" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
+$$('.sw').forEach(b => b.onclick = () => {
+  $$('.sw').forEach(x => x.classList.toggle('active', x === b));
+  state.boothColor = b.dataset.c;
+});
+
+/* ================= ตัวช่วย ================= */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const toBlob = (c, q = 0.92) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
+const thaiDate = () => new Date().toLocaleDateString('th-TH', {day:'numeric', month:'long', year:'numeric'});
+function replay(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 let actx;
 function beep(f = 880, d = 0.08){
   try{
@@ -365,79 +457,270 @@ function beep(f = 880, d = 0.08){
     o.start(); o.stop(actx.currentTime + d);
   }catch(e){}
 }
-function replay(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-
-async function capture(){
-  if (state.busy || !video.videoWidth) return;
-  state.busy = true; $('#shutter').disabled = true;
+async function countdown(sec){
   const cd = $('#countdown');
-  for (let i = +$('#timerSelect').value; i > 0; i--){
-    cd.textContent = i; replay(cd, 'show'); beep(660); await sleep(1000);
-  }
+  for (let i = sec; i > 0; i--){ cd.textContent = i; replay(cd, 'show'); beep(660); await sleep(1000); }
   cd.classList.remove('show');
+}
+function flash(){ replay($('#flash'), 'go'); beep(1200, 0.15); }
+function setBusy(b){ state.busy = b; refreshControls(); }
+
+/* ================= ถ่ายรูปปกติ ================= */
+async function capturePhoto(){
+  setBusy(true);
+  await countdown(+$('#timerSelect').value);
   const shot = document.createElement('canvas');
   render(shot, 1280);
-  replay($('#flash'), 'go'); beep(1200, 0.15);
-  state.photos.unshift(shot.toDataURL('image/jpeg', 0.9));
-  if (state.photos.length > MAX_PHOTOS) state.photos.length = MAX_PHOTOS;
-  savePhotos(); renderGallery(); toast('📸 ถ่ายเรียบร้อย!');
-  state.busy = false; $('#shutter').disabled = false;
+  flash();
+  await addItem(await toBlob(shot), 'photo');
+  toast('📸 ถ่ายเรียบร้อย!');
+  setBusy(false);
 }
-$('#shutter').onclick = capture;
+
+/* ================= โฟโต้บูท ================= */
+function showDots(total, done){
+  const d = $('#dots');
+  d.innerHTML = Array.from({length:total}, (_, i) => `<span class="${i < done ? 'done' : ''}"></span>`).join('');
+  d.classList.add('show');
+}
+async function shootBooth(){
+  const L = LAYOUTS[state.boothLayout], n = L.cols * L.rows, cw = 480, ch = 360, frames = [];
+  setBusy(true); showDots(n, 0);
+  for (let i = 0; i < n; i++){
+    $('#badge').textContent = `🎞️ ช็อตที่ ${i + 1}/${n}`;
+    await countdown(i === 0 ? +$('#timerSelect').value : 3);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const cx = c.getContext('2d', {willReadFrequently:true});
+    drawCover(cx, 0, 0, cw, ch);
+    adjust(cx, 0, 0, cw, ch, BOOTH_FILTERS[state.boothFilter]);
+    frames.push(c); flash(); showDots(n, i + 1);
+    await sleep(700);
+  }
+  const sheet = composeBooth(frames, L, cw, ch);
+  await addItem(await toBlob(sheet), 'photo');
+  $('#dots').classList.remove('show');
+  $('#badge').textContent = MODE_NAME.booth;
+  setBusy(false);
+  toast('🎞️ โฟโต้บูทเสร็จแล้ว!');
+  openModal(0);
+}
+function isDark(hex){
+  const n = parseInt(hex.slice(1), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 128;
+}
+function composeBooth(frames, L, cw, ch){
+  const pad = 36, gap = 18, footer = 170;
+  const W = pad * 2 + L.cols * cw + (L.cols - 1) * gap;
+  const H = pad + L.rows * ch + (L.rows - 1) * gap + footer;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), dark = isDark(state.boothColor);
+
+  x.fillStyle = state.boothColor; x.fillRect(0, 0, W, H);
+  x.fillStyle = dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.45)';
+  for (let yy = 12; yy < H; yy += 26) for (let xx = 12; xx < W; xx += 26){
+    x.beginPath(); x.arc(xx, yy, 2.5, 0, Math.PI * 2); x.fill();
+  }
+  frames.forEach((f, i) => {
+    const px = pad + (i % L.cols) * (cw + gap), py = pad + Math.floor(i / L.cols) * (ch + gap);
+    x.fillStyle = '#fff'; x.fillRect(px - 5, py - 5, cw + 10, ch + 10);
+    x.drawImage(f, px, py);
+  });
+
+  const fy = H - footer;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  let size = 44;
+  x.font = `600 ${size}px Mali, cursive`;
+  while (x.measureText(state.boothCaption).width > W - pad * 2 - 100 && size > 20){
+    size -= 2; x.font = `600 ${size}px Mali, cursive`;
+  }
+  x.fillStyle = dark ? '#ffffff' : '#3a3340';
+  x.fillText(state.boothCaption, W / 2, fy + footer * 0.40);
+  x.font = '34px sans-serif';
+  x.fillText('✨', pad + 24, fy + footer * 0.40);
+  x.fillText('💖', W - pad - 24, fy + footer * 0.40);
+  x.fillStyle = dark ? 'rgba(255,255,255,.7)' : '#8a8090';
+  x.font = '300 22px Prompt, sans-serif';
+  x.fillText(thaiDate() + '  •  Promma Photo', W / 2, fy + footer * 0.72);
+  return c;
+}
+
+/* ================= ถ่ายวิดีโอ ================= */
+let recorder, recChunks = [], recTimer, audioStream;
+function pickMime(){
+  if (!window.MediaRecorder?.isTypeSupported) return '';
+  return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+}
+async function startVideo(){
+  if (!window.MediaRecorder || !preview.captureStream){ toast('❌ เบราว์เซอร์นี้ไม่รองรับการอัดวิดีโอ'); return; }
+  setBusy(true);
+  audioStream = null;
+  if (state.audio){
+    try{ audioStream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+    catch(e){ toast('🎤 ไม่ได้รับสิทธิ์ไมโครโฟน จะอัดแบบไม่มีเสียง'); }
+  }
+  await countdown(+$('#timerSelect').value);
+
+  const stream = preview.captureStream(30);
+  audioStream?.getAudioTracks().forEach(t => stream.addTrack(t));
+  const mime = pickMime();
+  try{ recorder = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:5e6} : undefined); }
+  catch(e){ recorder = new MediaRecorder(stream); }
+  recChunks = [];
+  recorder.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+  recorder.onstop = async () => {
+    const blob = new Blob(recChunks, {type: recorder.mimeType || mime || 'video/webm'});
+    stream.getTracks().forEach(t => t.stop());
+    audioStream?.getTracks().forEach(t => t.stop());
+    $('#rec').classList.remove('show');
+    state.recording = false;
+    if (blob.size) { await addItem(blob, 'video'); toast('🎥 บันทึกวิดีโอแล้ว!'); openModal(0); }
+    setBusy(false);
+  };
+  recorder.start(1000);
+  state.recording = true; beep(1000, 0.12);
+  const start = Date.now();
+  const tick = () => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    $('#rec').textContent = `● REC ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    if (s >= MAX_REC_SEC) stopVideo();
+  };
+  tick(); $('#rec').classList.add('show');
+  recTimer = setInterval(tick, 250);
+  refreshControls();
+}
+function stopVideo(){
+  clearInterval(recTimer);
+  if (recorder && recorder.state !== 'inactive'){ recorder.stop(); beep(500, 0.12); }
+}
+
+/* ================= ชัตเตอร์ ================= */
+function onShutter(){
+  if (state.recording) return stopVideo();
+  if (state.busy || !video.videoWidth) return;
+  if (state.type === 'video') return startVideo();
+  if (state.mode === 'booth') return shootBooth();
+  return capturePhoto();
+}
+$('#shutter').onclick = onShutter;
 document.addEventListener('keydown', e => {
-  if (e.code === 'Space' && e.target.tagName !== 'INPUT'){ e.preventDefault(); capture(); }
+  if (e.code === 'Space' && !['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)){
+    e.preventDefault(); onShutter();
+  }
 });
 
-/* ================= อัลบั้ม ================= */
-function savePhotos(){
-  while (true){
-    try{ localStorage.setItem(STORE, JSON.stringify(state.photos)); return; }
-    catch(e){ if (!state.photos.length) return; state.photos.pop(); }   // พื้นที่เต็ม ลบรูปเก่าสุด
-  }
-}
-function loadPhotos(){ try{ state.photos = JSON.parse(localStorage.getItem(STORE)) || []; }catch(e){ state.photos = []; } }
-
-function renderGallery(){
-  const g = $('#gallery');
-  if (!state.photos.length){ g.innerHTML = '<p class="empty">ยังไม่มีรูป ลองถ่ายสักรูปเลย!</p>'; return; }
-  g.innerHTML = state.photos.map((src, i) => `<img src="${src}" data-i="${i}" alt="รูปที่ ${i+1}">`).join('');
-  g.querySelectorAll('img').forEach(img => img.onclick = () => {
-    state.current = +img.dataset.i; $('#modalImg').src = state.photos[state.current]; $('#modal').classList.add('show');
+/* ================= คลังเก็บ (IndexedDB) ================= */
+const dbP = new Promise(res => {
+  try{
+    const r = indexedDB.open('promma-photo', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('media', {keyPath:'id'});
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => res(null);
+  }catch(e){ res(null); }
+});
+async function dbRun(mode, fn){
+  const db = await dbP; if (!db) return null;
+  return new Promise(res => {
+    try{
+      const tx = db.transaction('media', mode), req = fn(tx.objectStore('media'));
+      tx.oncomplete = () => res(req?.result ?? null);
+      tx.onerror = tx.onabort = () => res(null);
+    }catch(e){ res(null); }
   });
 }
-const closeModal = () => $('#modal').classList.remove('show');
+const dbPut = item => dbRun('readwrite', s => s.put(item));
+const dbDel = id => dbRun('readwrite', s => s.delete(id));
+const dbAll = () => dbRun('readonly', s => s.getAll());
+const dbClear = () => dbRun('readwrite', s => s.clear());
+
+async function addItem(blob, type){
+  const item = {id:Date.now(), type, blob, mime:blob.type};
+  await dbPut({...item});
+  item.url = URL.createObjectURL(blob);
+  state.items.unshift(item);
+  while (state.items.length > MAX_ITEMS){
+    const old = state.items.pop(); URL.revokeObjectURL(old.url); dbDel(old.id);
+  }
+  renderGallery();
+  return item;
+}
+async function loadItems(){
+  const all = (await dbAll()) || [];
+  state.items = all.sort((a, b) => b.id - a.id).map(it => ({...it, url:URL.createObjectURL(it.blob)}));
+  renderGallery();
+}
+
+/* ================= อัลบั้ม ================= */
+function renderGallery(){
+  const g = $('#gallery');
+  if (!state.items.length){ g.innerHTML = '<p class="empty">ยังไม่มีรูปหรือวิดีโอ ลองถ่ายสักช็อตเลย!</p>'; return; }
+  g.innerHTML = state.items.map((it, i) => it.type === 'photo'
+    ? `<div class="thumb" data-i="${i}"><img src="${it.url}" alt="รูปที่ ${i + 1}"></div>`
+    : `<div class="thumb" data-i="${i}"><video src="${it.url}#t=0.1" muted playsinline preload="metadata"></video>
+         <span class="play">▶️</span><span class="tag">🎥 วิดีโอ</span></div>`).join('');
+  g.querySelectorAll('.thumb').forEach(el => el.onclick = () => openModal(+el.dataset.i));
+}
+function openModal(i){
+  const it = state.items[i]; if (!it) return;
+  state.current = i;
+  $('#modalMedia').innerHTML = it.type === 'photo'
+    ? `<img src="${it.url}" alt="รูปที่ถ่าย">`
+    : `<video src="${it.url}" controls autoplay playsinline></video>`;
+  $('#modal').classList.add('show');
+}
+function closeModal(){ $('#modal').classList.remove('show'); $('#modalMedia').innerHTML = ''; }
 $('#closeBtn').onclick = closeModal;
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 
-$('#dlBtn').onclick = () => {
+function fileName(it){
+  const ext = it.mime.includes('mp4') ? 'mp4' : it.mime.includes('webm') ? 'webm' : 'jpg';
+  return `promma-${it.type}-${it.id}.${ext}`;
+}
+function download(it){
   const a = document.createElement('a');
-  a.href = state.photos[state.current]; a.download = `promma-photo-${Date.now()}.jpg`; a.click();
-};
-$('#shareBtn').onclick = async () => {
-  try{
-    const blob = await (await fetch(state.photos[state.current])).blob();
-    const file = new File([blob], 'promma-photo.jpg', {type:'image/jpeg'});
-    if (navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file], title:'Promma Photo'});
-    } else toast('อุปกรณ์นี้ไม่รองรับการแชร์ ใช้ปุ่มดาวน์โหลดแทนนะ');
-  }catch(e){}
+  a.href = it.url; a.download = fileName(it);
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$('#dlBtn').onclick = () => { const it = state.items[state.current]; if (it){ download(it); toast('⬇️ กำลังดาวน์โหลด'); } };
+$('#shareBtn').onclick = () => {
+  const it = state.items[state.current]; if (!it) return;
+  const file = new File([it.blob], fileName(it), {type:it.mime.split(';')[0]});
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:'Promma Photo', text:'ถ่ายจาก Promma Photo 📸'}).catch(() => {});
+  } else {
+    toast('อุปกรณ์นี้แชร์ไฟล์ไม่ได้ ดาวน์โหลดให้แทนนะ');
+    download(it);
+  }
 };
 $('#delBtn').onclick = () => {
-  state.photos.splice(state.current, 1); savePhotos(); renderGallery(); closeModal(); toast('🗑️ ลบรูปแล้ว');
+  const it = state.items[state.current]; if (!it) return;
+  URL.revokeObjectURL(it.url); dbDel(it.id);
+  state.items.splice(state.current, 1);
+  renderGallery(); closeModal(); toast('🗑️ ลบแล้ว');
 };
 $('#clearAll').onclick = () => {
-  if (state.photos.length && confirm('ลบรูปทั้งหมดในอัลบั้ม?')){ state.photos = []; savePhotos(); renderGallery(); }
+  if (!state.items.length || !confirm('ลบรูปและวิดีโอทั้งหมดในอัลบั้ม?')) return;
+  state.items.forEach(it => URL.revokeObjectURL(it.url));
+  state.items = []; dbClear(); renderGallery();
 };
 
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 1800);
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2000);
 }
 
 /* ================= เริ่มต้น ================= */
-loadPhotos(); renderGallery();
-if (!navigator.mediaDevices?.getUserMedia) $('#status').textContent = '❌ เบราว์เซอร์นี้ไม่รองรับการใช้กล้อง';
-else startCamera();
+loadItems(); updatePanels(); refreshControls();
+const inApp = /Line\/|FBAN|FBAV|Instagram|TikTok/i.test(navigator.userAgent);
+if (inApp){
+  $('#status').innerHTML = '⚠️ กำลังเปิดในแอป (LINE / Facebook / IG)<br><small>กดเมนู ⋮ หรือ ··· แล้วเลือก "เปิดในเบราว์เซอร์"</small>';
+} else if (!window.isSecureContext){
+  $('#status').innerHTML = '🔒 ต้องเปิดผ่าน HTTPS จึงจะใช้กล้องได้<br><small>อัปโหลดขึ้น Netlify Drop หรือ tiiny.host แล้วเปิดลิงก์ https</small>';
+} else if (!navigator.mediaDevices?.getUserMedia){
+  $('#status').innerHTML = '❌ เบราว์เซอร์นี้ไม่รองรับการใช้กล้อง<br><small>ลองใช้ Chrome, Edge, Firefox หรือ Safari เวอร์ชันล่าสุด</small>';
+} else {
+  startCamera();
+}
 </script>
 </body>
 </html>
